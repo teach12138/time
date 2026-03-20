@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中美时差对照 · 小说推文发布助手</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FAF9F7;--card:#FFFFFF;--text:#1A1A1A;--sub:#6B6B6B;--border:#E8E6E1;
+  --accent:#E85D3A;--accent-soft:#FFF0EC;--accent-text:#B8391A;
+  --best:#1B7A4A;--best-bg:#EEFBF3;--best-border:#C4EDCF;
+  --good:#9A7200;--good-bg:#FFF9E6;--good-border:#F0DFA0;
+  --sleep:#A0A0A0;--sleep-bg:#F5F5F5;
+  --peak:#6B3FA0;--peak-bg:#F3EEFA;--peak-border:#D8C8F0;
+}
+body{
+  font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;padding:2rem 1rem;
+}
+.container{max-width:960px;margin:0 auto;}
+
+/* Header */
+.header{text-align:center;margin-bottom:2.5rem;position:relative;}
+.header::after{content:'';display:block;width:60px;height:3px;background:var(--accent);margin:1rem auto 0;border-radius:2px;}
+.header h1{font-size:1.75rem;font-weight:700;letter-spacing:-0.02em;line-height:1.3;}
+.header h1 span{color:var(--accent);}
+.header p{color:var(--sub);font-size:0.875rem;margin-top:0.5rem;}
+.badge-dst{display:inline-block;font-size:0.7rem;background:var(--good-bg);color:var(--good);border:1px solid var(--good-border);padding:2px 10px;border-radius:20px;margin-top:0.75rem;font-weight:500;}
+
+/* Converter */
+.converter-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:1.75rem;margin-bottom:2rem;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.converter-label{font-size:0.8rem;color:var(--sub);margin-bottom:0.5rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
+.slider-row{display:flex;align-items:center;gap:16px;margin-bottom:1.5rem;}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) 0%,#ddd 0%);outline:none;}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(232,93,58,0.35);}
+.cn-time-display{
+  font-family:'DM Mono',monospace;font-size:2rem;font-weight:500;
+  min-width:100px;text-align:center;color:var(--accent);
+}
+
+.us-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:640px){.us-grid{grid-template-columns:repeat(2,1fr);}}
+.us-card{
+  border-radius:12px;padding:14px;text-align:center;
+  border:1px solid var(--border);transition:all .2s;
+}
+.us-card .zone-name{font-size:0.75rem;color:var(--sub);margin-bottom:4px;font-weight:500;}
+.us-card .zone-city{font-size:0.7rem;color:var(--sub);opacity:0.7;}
+.us-card .us-time{font-family:'DM Mono',monospace;font-size:1.35rem;font-weight:500;margin:6px 0;}
+.us-card .us-day{font-size:0.7rem;color:var(--sub);}
+.us-card .activity-tag{
+  display:inline-block;font-size:0.65rem;padding:2px 8px;border-radius:10px;margin-top:6px;font-weight:500;
+}
+
+/* Section titles */
+.section-title{
+  font-size:1rem;font-weight:600;margin:2rem 0 1rem;
+  display:flex;align-items:center;gap:8px;
+}
+.section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+
+/* Tips */
+.tips-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+@media(max-width:640px){.tips-grid{grid-template-columns:1fr;}}
+.tip-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:1rem 1.25rem;display:flex;gap:14px;align-items:flex-start;
+  transition:all .2s;
+}
+.tip-card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(232,93,58,0.08);}
+.tip-time{
+  font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;
+  color:var(--accent);white-space:nowrap;min-width:50px;padding-top:2px;
+}
+.tip-info .tip-label{font-size:0.8rem;font-weight:600;margin-bottom:2px;}
+.tip-info .tip-desc{font-size:0.75rem;color:var(--sub);line-height:1.5;}
+.tip-badge{
+  display:inline-block;font-size:0.65rem;padding:2px 8px;border-radius:10px;font-weight:500;margin-top:4px;
+}
+.tip-badge.best{background:var(--best-bg);color:var(--best);border:1px solid var(--best-border);}
+.tip-badge.good{background:var(--good-bg);color:var(--good);border:1px solid var(--good-border);}
+.tip-badge.peak{background:var(--peak-bg);color:var(--peak);border:1px solid var(--peak-border);}
+
+/* Full table */
+.table-wrap{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.table-wrap table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.table-wrap thead th{
+  background:#F8F7F5;padding:10px 8px;text-align:center;font-weight:600;
+  border-bottom:2px solid var(--border);color:var(--sub);font-size:0.7rem;
+  text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;
+}
+.table-wrap thead th:first-child{text-align:left;padding-left:16px;}
+.table-wrap tbody td{
+  padding:8px;text-align:center;border-bottom:1px solid #F0EEEA;
+  font-family:'DM Mono',monospace;font-size:0.8rem;
+}
+.table-wrap tbody td:first-child{
+  text-align:left;padding-left:16px;font-weight:600;color:var(--text);font-family:'Noto Sans SC',sans-serif;
+}
+.table-wrap tbody tr.row-best{background:var(--best-bg);}
+.table-wrap tbody tr.row-best td:first-child{color:var(--best);}
+.table-wrap tbody tr.row-good{background:var(--good-bg);}
+.table-wrap tbody tr.row-good td:first-child{color:var(--good);}
+.table-wrap tbody tr.row-sleep{color:#B0B0B0;}
+.table-wrap tbody tr:hover{background:#F5F3EF;}
+.table-wrap tbody tr.row-best:hover{background:#DFFAE8;}
+.table-wrap tbody tr.row-good:hover{background:#FFF3CC;}
+
+.row-tag{
+  display:inline-block;font-size:0.6rem;padding:1px 6px;border-radius:8px;
+  margin-left:6px;font-weight:500;vertical-align:middle;font-family:'Noto Sans SC',sans-serif;
+}
+.row-tag.best{background:var(--best);color:#fff;}
+.row-tag.good{background:var(--good);color:#fff;}
+
+/* Legend */
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:1rem 0 0.5rem;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:0.72rem;color:var(--sub);}
+.legend-dot{width:12px;height:12px;border-radius:3px;}
+
+/* Footer */
+.footer{text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);color:var(--sub);font-size:0.75rem;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>中美时差<span>对照表</span></h1>
+    <p>小说推文发布 · 最佳时间速查工具</p>
+    <div class="badge-dst">当前为美国夏令时 (3月–11月)</div>
+  </div>
+
+  <!-- Interactive Converter -->
+  <div class="converter-card">
+    <div class="converter-label">拖动滑块选择你的中国发布时间</div>
+    <div class="slider-row">
+      <span class="cn-time-display" id="cnTime">20:00</span>
+      <input type="range" id="hourSlider" min="0" max="23" value="20" step="1">
+    </div>
+    <div class="us-grid" id="usGrid"></div>
+  </div>
+
+  <!-- Tips -->
+  <div class="section-title"><div class="dot"></div>推荐发布时间（中国时间）</div>
+  <div class="tips-grid" id="tipsGrid"></div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--best);"></div>最佳发布时段</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--good);"></div>较好发布时段</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#E0E0E0;"></div>美国用户休息中</div>
+  </div>
+
+  <!-- Full Table -->
+  <div class="section-title"><div class="dot"></div>24小时完整对照表</div>
+  <div class="table-wrap">
+    <table>
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    注意：美国冬令时 (11月–次年3月) 所有时间再晚 1 小时<br>
+    即东部 -13h · 中部 -14h · 山地 -15h · 太平洋 -16h
+  </div>
+</div>
+
+<script>
+const zones = [
+  { name:'美国东部', city:'纽约/华盛顿', offset:-4 },
+  { name:'美国中部', city:'芝加哥/休斯顿', offset:-5 },
+  { name:'美国山地', city:'丹佛/凤凰城', offset:-6 },
+  { name:'美国太平洋', city:'洛杉矶/旧金山', offset:-7 }
+];
+
+function toUS(cn, off){ return ((cn - 8 + off) % 24 + 24) % 24; }
+function fmt12(h){
+  const ap = h < 12 ? '上午' : (h < 18 ? '下午' : '晚上');
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return h12 + ':00 ' + ap;
+}
+function fmt12Short(h){
+  const ap = h < 12 ? 'AM' : 'PM';
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return h12 + ':00' + ap;
+}
+function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+function getStatus(h){
+  if(h>=23||h<6) return {label:'休息中',cls:'sleep',emoji:'💤'};
+  if(h>=6&&h<9)  return {label:'早间通勤',cls:'ok',emoji:'🌅'};
+  if(h>=9&&h<12) return {label:'上午活跃',cls:'good',emoji:'📱'};
+  if(h>=12&&h<14)return {label:'午间休息',cls:'ok',emoji:'🍽'};
+  if(h>=14&&h<17)return {label:'下午活跃',cls:'best',emoji:'🔥'};
+  if(h>=17&&h<20)return {label:'晚间高峰',cls:'best',emoji:'🔥'};
+  if(h>=20&&h<23)return {label:'夜间放松',cls:'good',emoji:'📺'};
+}
+
+function statusStyle(cls){
+  switch(cls){
+    case 'best': return 'background:var(--best-bg);color:var(--best);border:1px solid var(--best-border)';
+    case 'good': return 'background:var(--good-bg);color:var(--good);border:1px solid var(--good-border)';
+    case 'sleep': return 'background:var(--sleep-bg);color:var(--sleep)';
+    default: return 'background:#F5F5F5;color:#888';
+  }
+}
+
+function dayNote(cn, off){
+  const raw = cn - 8 + off;
+  if(raw < 0) return '（前一天）';
+  if(raw >= 24) return '（后一天）';
+  return '当天';
+}
+
+function updateSliderBg(val){
+  const pct = (val/23)*100;
+  const s = document.getElementById('hourSlider');
+  s.style.background = `linear-gradient(90deg, var(--accent) ${pct}%, #E0DDDA ${pct}%)`;
+}
+
+function updateConverter(){
+  const cn = parseInt(document.getElementById('hourSlider').value);
+  document.getElementById('cnTime').textContent = pad(cn) + ':00';
+  updateSliderBg(cn);
+
+  let html = '';
+  zones.forEach(z => {
+    const us = toUS(cn, z.offset);
+    const st = getStatus(us);
+    const dn = dayNote(cn, z.offset);
+    html += `<div class="us-card" style="${st.cls==='best'?'border-color:var(--best);background:var(--best-bg);':''}${st.cls==='sleep'?'opacity:0.6;':''}">
+      <div class="zone-name">${z.name}</div>
+      <div class="zone-city">${z.city}</div>
+      <div class="us-time">${fmt12(us)}</div>
+      <div class="us-day">${dn}</div>
+      <div class="activity-tag" style="${statusStyle(st.cls)}">${st.emoji} ${st.label}</div>
+    </div>`;
+  });
+  document.getElementById('usGrid').innerHTML = html;
+}
+
+// Tips
+function renderTips(){
+  const tips = [
+    {time:'06:00',label:'全美下午覆盖',desc:'美东下午6点 / 美西下午3点，覆盖全美下午活跃时段',badge:'best',badgeText:'强烈推荐'},
+    {time:'09:00',label:'美国晚间高峰',desc:'美东晚上9点 / 美西下午6点，晚间刷手机高峰',badge:'best',badgeText:'强烈推荐'},
+    {time:'21:00–23:00',label:'美国上午黄金档',desc:'美东上午9–11点，适合发布新内容抢占上午流量',badge:'good',badgeText:'推荐'},
+    {time:'03:00–05:00',label:'精准美东下午',desc:'美东下午3–5点客户最活跃时段，需要熬夜发布',badge:'peak',badgeText:'高精准'}
+  ];
+  let html='';
+  tips.forEach(t=>{
+    html+=`<div class="tip-card">
+      <div class="tip-time">${t.time}</div>
+      <div class="tip-info">
+        <div class="tip-label">${t.label}</div>
+        <div class="tip-desc">${t.desc}</div>
+        <span class="tip-badge ${t.badge}">${t.badgeText}</span>
+      </div>
+    </div>`;
+  });
+  document.getElementById('tipsGrid').innerHTML = html;
+}
+
+// Table
+function renderTable(){
+  let head = '<tr><th style="width:140px;">中国时间</th>';
+  zones.forEach(z => { head += `<th>${z.name}<br><span style="font-weight:400;opacity:0.7;">${z.city}</span></th>`; });
+  head += '<th style="width:90px;">发布建议</th></tr>';
+  document.getElementById('tableHead').innerHTML = head;
+
+  const bestHours = [3,4,5,6,9];
+  const goodHours = [7,8,10,20,21,22,23];
+
+  let body = '';
+  for(let h=0; h<24; h++){
+    const isBest = bestHours.includes(h);
+    const isGood = goodHours.includes(h);
+    const rowCls = isBest ? 'row-best' : isGood ? 'row-good' : '';
+
+    const allSleep = zones.every(z => {const u=toUS(h,z.offset); return u>=23||u<6;});
+    const finalCls = allSleep ? 'row-sleep' : rowCls;
+
+    body += `<tr class="${finalCls}">`;
+    body += `<td>${pad(h)}:00`;
+    if(isBest) body += `<span class="row-tag best">最佳</span>`;
+    else if(isGood) body += `<span class="row-tag good">较好</span>`;
+    body += `</td>`;
+
+    zones.forEach(z => {
+      const us = toUS(h, z.offset);
+      const st = getStatus(us);
+      body += `<td>${fmt12Short(us)}</td>`;
+    });
+
+    let advice = '';
+    if(isBest) advice = '⭐ 强烈推荐';
+    else if(isGood) advice = '👍 推荐';
+    else if(allSleep) advice = '💤 不推荐';
+    else advice = '—';
+    body += `<td style="font-family:'Noto Sans SC',sans-serif;font-size:0.7rem;">${advice}</td>`;
+    body += '</tr>';
+  }
+  document.getElementById('tableBody').innerHTML = body;
+}
+
+document.getElementById('hourSlider').addEventListener('input', updateConverter);
+updateConverter();
+renderTips();
+renderTable();
+</script>
+</body>
+</html>
